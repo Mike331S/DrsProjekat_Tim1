@@ -1,0 +1,84 @@
+* { box-sizing: border-box; }
+:root {
+  font-family: "Segoe UI", system-ui, sans-serif;
+  color: #193932;
+  background: #fcfbf6;
+  --green: #12604f;
+  --muted: #586b65;
+}
+body, h1, p, dd { margin: 0; }
+#root { display: grid; grid-template-columns: 46% 1fr; }
+aside { position: sticky; top: 0; height: 100dvh; overflow: hidden; background: #a6cbc6; }
+.landscape { width: 100%; height: 100%; display: block; }
+.brand {
+  display: flex; align-items: center; gap: 10px;
+  position: absolute; left: 8%; top: 6%; color: #113e35;
+  font-size: 32px; font-weight: 750; letter-spacing: -1.5px;
+}
+.brand svg { width: 48px; }
+main { min-width: 0; display: grid; justify-items: center; align-items: center; padding: 44px 7%; }
+section { width: min(100%, 400px); min-width: 0; }
+.eyebrow {
+  display: flex; align-items: center; gap: 10px; color: var(--green);
+  font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 2px;
+}
+.eyebrow::before { content: ""; width: 25px; height: 2px; background: #d57540; }
+h1 { font: bold clamp(42px, 4vw, 62px)/1.16 Georgia, serif; letter-spacing: -1.6px; margin: 12px 0; overflow-wrap: anywhere; }
+.intro, .switch { color: var(--muted); line-height: 1.5; }
+form { display: grid; gap: 22px; margin-top: 34px; }
+.registration { width: min(100%, 520px); }
+.registration form, .address { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 16px; }
+.registration form { margin-top: 24px; }
+.registration h1 { font-size: 44px; margin: 8px 0; }
+.address { display: grid; grid-template-columns: 2fr 1fr; }
+.wide { grid-column: 1 / -1; }
+label, .field { display: block; min-width: 0; font-size: 14px; font-weight: 600; }
+input, select, button { font: inherit; border-radius: 9px; }
+input, select {
+  display: block; width: 100%; min-width: 0; margin-top: 7px; height: 50px;
+  border: 1px solid #bdcbc3; color: inherit; background: #fff;
+  padding: 0 14px; font-weight: 400; font-size: 16px;
+}
+.registration input, select { height: 44px; }
+input::placeholder { color: #73817d; font-size: 15px; }
+:focus-visible { outline: 3px solid #69a794; outline-offset: 2px; }
+button { cursor: pointer; border: 0; }
+.password { position: relative; }
+.password input { padding-right: 46px; }
+.password button {
+  position: absolute; right: 0; top: 0; height: 100%; width: 46px;
+  display: grid; place-items: center; color: var(--muted); background: transparent;
+}
+button svg { width: 21px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.primary {
+  display: flex; justify-content: center; align-items: center; gap: 12px;
+  background: var(--green); color: white; width: 100%; font-weight: 600;
+  min-height: 50px; margin-top: 6px;
+}
+.primary:hover { background: #0b4d3f; }
+.primary:disabled { opacity: .7; cursor: wait; }
+.switch { text-align: center; margin-top: 26px; font-size: 15px; }
+a { color: var(--green); font-weight: 650; text-underline-offset: 4px; }
+.message { padding: 12px; font-size: 15px; background: #e2f3e9; border-radius: 8px; }
+[role=alert] { background: #ffeae4; color: #912e11; }
+dl { margin: 28px 0; overflow-wrap: anywhere; }
+dt { color: var(--muted); font-size: 14px; }
+dd { margin: 5px 0 18px; font-weight: 600; font-size: 18px; }
+@media (max-width: 1000px) {
+  #root { grid-template-columns: 37% 1fr; }
+  main { padding: 36px 5%; }
+}
+@media (max-width: 760px) {
+  #root { display: block; }
+  aside { position: relative; height: 22dvh; min-height: 116px; max-height: 190px; }
+  .brand { font-size: 24px; left: 6%; top: 12%; }
+  .brand svg { width: 36px; }
+  .landscape { height: auto; position: absolute; top: 50%; transform: translateY(-39%); }
+  main { padding: 32px 6% 44px; }
+  .registration h1 { font-size: 38px; }
+  form { margin-top: 24px; gap: 18px; }
+}
+@media (max-width: 510px) {
+  .registration form { grid-template-columns: minmax(0,1fr); }
+  .address { gap: 12px; }
+}

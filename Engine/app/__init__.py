@@ -1,0 +1,19 @@
+from flask import Flask
+
+from . import security
+from .auth import auth
+from .cli import demo_users, set_role
+from .config import settings
+from .extensions import db, jwt, migrate
+
+
+def create_app(testing=False):
+    app = Flask(__name__)
+    app.config.from_mapping(settings(testing))
+    db.init_app(app)
+    migrate.init_app(app, db)
+    jwt.init_app(app)
+    app.register_blueprint(auth)
+    app.cli.add_command(demo_users)
+    app.cli.add_command(set_role)
+    return app
