@@ -7,9 +7,12 @@ Za kontrolnu tačku su urađene registracija, prijava i odjava. Svaki novi koris
 Implementiran je i backend za upravljanje planinarskim stazama. Omogućeno je kreiranje staza, dobavljanje svih staza i dobavljanje pojedinačne staze. Samo korisnici sa ulogom autora mogu kreirati nove staze. Podaci se validiraju na serverskoj strani i čuvaju u MySQL bazi.
 
 Implementiran je dnevnik prelazaka planinarskih staza. Planinarima i autorima omogućeno je evidentiranje prelazaka, pregled sopstvenog dnevnika i pregled svih evidentiranih prelazaka određene staze. Podaci se validiraju na klijentskoj i serverskoj strani i čuvaju u MySQL bazi.
+
+Implementiran je servis za prikaz trenutnih vremenskih uslova na planinarskim stazama. Vremenski podaci se dobavljaju preko Open-Meteo API-ja na osnovu geografskih koordinata vrha staze i privremeno se čuvaju u Redis-u. Na stranici pojedinačne staze prikazuju se temperatura, brzina vetra, padavine i vidljivost.
+
 ## Prvo pokretanje
 
-Potrebni su Python 3.14, Node.js 22 i Docker Desktop. MySQL se pokreće kroz Docker.
+Potrebni su Python 3.14, Node.js 22 i Docker Desktop. MySQL i Redis se pokreću kroz Docker.
 
 Pokreni Docker Desktop i otvori PowerShell u glavnom folderu projekta. Ove komande se pokreću samo prvi put.
 
@@ -27,7 +30,7 @@ Ako već imaš `.env`, preskoči prvu komandu.
 U prvom terminalu pokreni bazu i Flask.
 
 ```powershell
-docker compose -f compose.local.yaml up -d --wait mysql
+docker compose -f compose.local.yaml up -d --wait mysql redis
 Set-Location Engine
 .\.venv\Scripts\python.exe -m flask --app app db upgrade
 .\.venv\Scripts\python.exe -m flask --app app run --host 127.0.0.1 --port 5000
@@ -40,9 +43,9 @@ Set-Location Client
 npm.cmd run dev
 ```
 
-Otvori [http://127.0.0.1:5173](http://127.0.0.1:5173). Flask radi na portu 5000, a MySQL na 13306.
+Otvori [http://127.0.0.1:5173](http://127.0.0.1:5173). Flask radi na portu 5000, MySQL na 13306, a Redis na 6379.
 
-Za zaustavljanje pritisni `Ctrl+C` u oba terminala. Iz glavnog foldera pokreni `docker compose -f compose.local.yaml stop mysql`. Podaci ostaju sačuvani.
+Za zaustavljanje pritisni `Ctrl+C` u oba terminala. Iz glavnog foldera pokreni `docker compose -f compose.local.yaml stop mysql redis`. Podaci u MySQL bazi ostaju sačuvani.
 
 ## Demo nalozi
 
@@ -99,12 +102,28 @@ docker compose -f compose.local.yaml stop mysql-test
 - Autentifikacija i korisničke uloge: 23 testa.
 - Planinarske staze: 24 testa.
 - Dnevnik prelazaka: 21 test.
+- Vremenski servis i Redis keširanje: 8 testova.
 
 Testovi planinarskih staza obuhvataju kreiranje, čuvanje podataka u bazi, proveru korisničkih dozvola, validaciju podataka i dobavljanje staza.
 
 Testovi dnevnika prelazaka obuhvataju evidentiranje prelazaka, čuvanje podataka u bazi, proveru korisničkih dozvola, validaciju podataka, pregled sopstvenih prelazaka i pregled prelazaka određene staze.
 
-Trenutni rezultat: 68/68 uspešno izvršenih testova.
+Testovi vremenskog servisa obuhvataju obradu odgovora Open-Meteo API-ja, čitanje i upis podataka u Redis, postavljanje TTL-a, rad aplikacije bez Redis-a, dobavljanje vremenskih uslova za postojeću stazu i obradu grešaka.
+Za pokretanje samo testova vremenskog servisa, uz pokrenutu
+testnu MySQL bazu, iz direktorijuma `Engine` izvršiti:
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest tests/test_weather.py -v
+```
+
+Rezultat: 8/8 uspešno izvršenih testova.
+
+
+Komunikacija sa Redis-om i Open-Meteo API-jem simulirana
+je pomoću unittest.mock biblioteke.
+
+Trenutni rezultat: 76/76 uspešno izvršenih testova.
+
 
 
 ## Frontend – planinarske staze
@@ -193,3 +212,84 @@ staze i automatsko osvežavanje liste prelazaka.
 
 Uspešno je izvršen produkcijski build frontenda pomoću komande
 `npm.cmd run build` iz direktorijuma `Client`.
+
+## Vremenski uslovi i Redis infrastruktura
+
+Implementiran je servis za dobavljanje trenutnih vremenskih uslova na osnovu geografskih koordinata vrha planinarske staze.
+
+Za dobavljanje vremenskih podataka koristi se eksterni Open-Meteo API.
+
+Dobavljaju se sledeći podaci:
+
+- Temperatura vazduha (°C)
+- Brzina vetra (km/h)
+- Padavine (mm)
+- Vidljivost (m)
+
+### Redis keširanje
+
+Redis se koristi za privremeno čuvanje vremenskih podataka i smanjenje broja zahteva prema eksternom API-ju.
+
+Ključ za keširanje formira se na osnovu geografske širine i dužine vrha staze, zaokruženih na dve decimale.
+
+Primer ključa: `weather:45.15:19.71`
+
+Podaci se čuvaju u JSON formatu sa podrazumevanim vremenom isteka (TTL) od 1800 sekundi, odnosno 30 minuta.
+
+Prilikom zahteva za vremenskim podacima prvo se proverava Redis. Ukoliko podaci postoje, vraćaju se iz keša. U suprotnom se dobavljaju preko Open-Meteo API-ja i upisuju u Redis.
+
+### Konfiguracija
+
+| Promenljiva | Podrazumevana vrednost |
+| --- | --- |
+| `REDIS_URL` | `redis://127.0.0.1:6379/0` |
+| `WEATHER_CACHE_TTL` | `1800` |
+
+Redis se pokreće kao poseban Docker kontejner korišćenjem slike `redis:7-alpine`.
+
+### API endpointi
+
+| Metoda | Endpoint | Opis | Pristup |
+| --- | --- | --- | --- |
+| GET | `/api/trails/{id}/weather` | Dobavljanje trenutnih vremenskih uslova | Javni |
+
+Primer uspešnog odgovora servera (HTTP 200):
+
+```json
+{
+    "temperature": 12.5,
+    "wind_speed": 15.0,
+    "precipitation": 0.2,
+    "visibility": 10000.0
+}
+```
+
+### Obrada grešaka
+
+U slučaju nedostupnosti Redis servera aplikacija nastavlja da dobavlja vremenske podatke direktno preko Open-Meteo API-ja.
+
+Ukoliko vremenski podaci nisu dostupni u kešu, a eksterni vremenski servis nije dostupan, server vraća HTTP status 503.
+
+Ukoliko tražena planinarska staza ne postoji, server vraća HTTP status 404.
+
+## Frontend – vremenski uslovi
+
+Na stranici pojedinačne planinarske staze implementirana je komponenta za prikaz trenutnih vremenskih uslova.
+
+Komponenta prikazuje:
+
+- Temperaturu vazduha
+- Brzinu vetra
+- Padavine
+- Vidljivost izraženu u kilometrima
+- Izvor vremenskih podataka
+
+Implementirana je obrada učitavanja podataka i nedostupnosti vremenskog servisa.
+
+### Provera funkcionalnosti
+
+Ručno su testirani komunikacija sa Open-Meteo API-jem, čitanje i upis podataka u Redis, isticanje vremena važenja keša, rad aplikacije bez Redis servera i prikaz vremenskih podataka na stranici staze.
+
+Implementirano je osam automatizovanih testova vremenskog servisa. Svi testovi su uspešno izvršeni.
+
+Uspešno je izvršen i produkcijski build frontenda pomoću komande `npm.cmd run build` iz direktorijuma `Client`.
