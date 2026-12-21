@@ -4,6 +4,11 @@ import { AuthProvider, useAuth } from './AuthContext'
 import AuthForm from './AuthForm'
 import Landscape from './Landscape'
 import './style.css'
+import Navigation from './Navigation'
+import TrailList from './TrailList'
+import TrailDetails from './TrailDetails'
+import TrailForm from './TrailForm'
+
 
 const roles = { hiker: 'Planinar', author: 'Autor', admin: 'Administrator' }
 
@@ -11,8 +16,22 @@ function ProtectedRoute() {
   return useAuth().user ? <Outlet /> : <Navigate to="/prijava" replace />
 }
 
+function AuthorRoute() {
+  const { user } = useAuth()
+
+  if (!user) {
+    return <Navigate to="/prijava" replace />
+  }
+
+  if (user.role !== 'author') {
+    return <Navigate to="/" replace />
+  }
+
+  return <Outlet />
+}
+
 function Account() {
-  const { user, logout } = useAuth()
+  const { user } = useAuth()
   return (
     <section className="account">
       <p className="eyebrow">Moj nalog</p>
@@ -21,22 +40,34 @@ function Account() {
         <dt>Imejl adresa</dt><dd>{user.email}</dd>
         <dt>Uloga</dt><dd>{roles[user.role]}</dd>
       </dl>
-      <button className="primary" onClick={() => logout()}>Odjavi se</button>
     </section>
   )
 }
 
 function App() {
   const { user } = useAuth()
+
   return (
-    <Routes>
-      <Route element={<ProtectedRoute />}>
-        <Route path="/" element={<Account />} />
-      </Route>
-      <Route path="/prijava" element={user ? <Navigate to="/" replace /> : <AuthForm key="login" />} />
-      <Route path="/registracija" element={user ? <Navigate to="/" replace /> : <AuthForm key="register" register />} />
-      <Route path="*" element={<Navigate to="/" replace />} />
-    </Routes>
+    <>
+      <Navigation />
+
+      <Routes>
+        <Route path="/" element={<TrailList />} />
+        <Route path="/staze/:id" element={<TrailDetails />} />
+
+        <Route element={<ProtectedRoute />}>
+          <Route path="/nalog" element={<Account />} />
+        </Route>
+
+        <Route element={<AuthorRoute />}>
+          <Route path="/staze/nova" element={<TrailForm />} />
+        </Route>
+
+        <Route path="/prijava" element={user ? <Navigate to="/" replace /> : <AuthForm key="login" />} />
+        <Route path="/registracija" element={user ? <Navigate to="/" replace /> : <AuthForm key="register" register />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </>
   )
 }
 

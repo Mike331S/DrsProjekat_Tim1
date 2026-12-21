@@ -3,13 +3,17 @@ from datetime import date
 
 from email_validator import EmailNotValidError, validate_email
 
-from .models import GENDERS
+from .models import GENDERS, DIFFICULTIES
 
 TEXT_FIELDS = {
     "first_name": ("Ime", 80), "last_name": ("Prezime", 80),
     "country": ("Država", 100), "street": ("Ulica", 150), "house_number": ("Broj", 20),
 }
 
+TRAIL_TEXT_FIELDS = {
+    "name": ("Naziv staze", 150),
+    "massif": ("Planinski masiv", 100),
+}
 
 def credentials(data):
     if not isinstance(data, dict) or not isinstance(data.get("email"), str):
@@ -57,3 +61,70 @@ def registration(data):
         raise ValueError("Datum rođenja mora biti između 1. 1. 1900. i danas.")
     fields["birth_date"] = born
     return fields, password
+
+
+def trail_creation(data):
+    if not isinstance(data, dict):
+        raise ValueError("Podaci o stazi nisu ispravni.")
+
+    fields = {}
+    if data.keys() - TRAIL_TEXT_FIELDS.keys() - {
+        "difficulty", "length_km", "elevation_m",
+        "peak_latitude", "peak_longitude", "duration_minutes"
+    }:
+        raise ValueError("Zahtev sadrži nedozvoljena polja.")
+    for key, (label, limit) in TRAIL_TEXT_FIELDS.items():
+        raw = data.get(key)
+        value = raw.strip() if isinstance(raw, str) else ""
+
+        if not value.isprintable() or not 1 <= len(value) <= limit:
+            raise ValueError(f"{label} je obavezno polje sa najviše {limit} znakova.")
+
+        if not any(c.isalpha() for c in value):
+            raise ValueError(f"Polje „{label}” mora sadržati slova.")
+
+        fields[key] = value
+
+    if data.get("difficulty") not in DIFFICULTIES:
+        raise ValueError("Izaberite ispravnu težinu staze.")
+
+    fields["difficulty"] = data["difficulty"]
+
+
+    length = data.get("length_km")
+
+    if type(length) not in (int, float) or not 0 < length <= 10000:
+        raise ValueError("Dužina staze mora biti pozitivan broj do 10000 km.")
+
+    fields["length_km"] = length
+
+    elevation = data.get("elevation_m")
+
+    if type(elevation) is not int or not -500 <= elevation <= 9000:
+        raise ValueError("Nadmorska visina mora biti ceo broj između -500 i 9000 metara.")
+
+    fields["elevation_m"] = elevation
+
+
+    latitude = data.get("peak_latitude")
+
+    if type(latitude) not in (int, float) or not -90 <= latitude <= 90:
+        raise ValueError("Geografska širina mora biti između -90 i 90 stepeni.")
+
+    fields["peak_latitude"] = latitude
+
+    longitude = data.get("peak_longitude")
+
+    if type(longitude) not in (int, float) or not -180 <= longitude <= 180:
+        raise ValueError("Geografska dužina mora biti između -180 i 180 stepeni.")
+
+    fields["peak_longitude"] = longitude
+
+
+    duration = data.get("duration_minutes")
+
+    if type(duration) is not int or not 1 <= duration <= 525600:
+        raise ValueError("Trajanje staze mora biti pozitivan ceo broj do 525600 minuta.")
+
+    fields["duration_minutes"] = duration
+    return fields

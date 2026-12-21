@@ -82,3 +82,92 @@ dd { margin: 5px 0 18px; font-weight: 600; font-size: 18px; }
   .registration form { grid-template-columns: minmax(0,1fr); }
   .address { gap: 12px; }
 }
+
+.navigation {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  width: 100%;
+  padding: 16px 0;
+  border-bottom: 1px solid #bdcbc3;
+  align-self: start;
+}
+
+.navigation a {
+  text-decoration: none;
+  font-size: 14px;
+}
+
+.navigation a.active {
+  border-bottom: 2px solid var(--green);
+}
+
+.navigation button {
+  background: var(--green);
+  color: white;
+  padding: 10px 16px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.navigation button:hover {
+  background: #0b4d3f;
+}
+
+main {
+  grid-template-rows: auto 1fr;
+  gap: 24px;
+}
+
+.trail-list {
+  width: min(100%, 650px);
+  align-self: start;
+}
+
+.trail-grid {
+  display: grid;
+  gap: 18px;
+  margin-top: 24px;
+}
+
+.trail-card {
+  background: #fff;
+  border: 1px solid #bdcbc3;
+  border-radius: 12px;
+  padding: 24px;
+  overflow-wrap: anywhere;
+}
+
+.trail-card h2 {
+  margin: 0 0 12px;
+  color: var(--green);
+  font-size: 23px;
+}
+
+.trail-card p {
+  margin: 6px 0;
+  color: var(--muted);
+}
+
+.trail-form {
+  width: min(100%, 650px);
+  align-self: start;
+}
+
+.trail-form h1 {
+  font-size: 44px;
+}
+
+.trail-form form {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  margin-top: 24px;
+}
+
+@media (max-width: 510px) {
+  .trail-form form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
