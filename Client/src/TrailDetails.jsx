@@ -89,7 +89,6 @@ export default function TrailDetails() {
       </dl>
 
       <Weather trailId={id} />
-	  
           {(user?.role === 'hiker' || user?.role === 'author') && (
         <CrossingForm
           trailId={id}
