@@ -5,6 +5,7 @@ import { request } from './api'
 import { useAuth } from './AuthContext'
 import CrossingForm from './CrossingForm'
 import CrossingList from './CrossingList'
+import Weather from './Weather'
 
 const difficulties = {
   easy: 'Laka',
@@ -87,6 +88,7 @@ export default function TrailDetails() {
         <dd>{trail.duration_minutes} min</dd>
       </dl>
 
+      <Weather trailId={id} />
           {(user?.role === 'hiker' || user?.role === 'author') && (
         <CrossingForm
           trailId={id}
