@@ -5,6 +5,7 @@ from flask import Blueprint, current_app, jsonify
 
 from .extensions import db
 from .models import Trail
+from redis.exceptions import RedisError
 
 
 weather = Blueprint("weather", __name__)
@@ -47,21 +48,29 @@ def get_weather(latitude, longitude):
 
     cache_key = f"weather:{latitude:.2f}:{longitude:.2f}"
 
-    cached_data = cache.get(cache_key)
+    try:
+        cached_data = cache.get(cache_key)
 
-    if cached_data is not None:
-        print(f"CACHE HIT: {cache_key}")
-        return json.loads(cached_data)
+        if cached_data is not None:
+            print(f"CACHE HIT: {cache_key}")
+            return json.loads(cached_data)
+
+    except (RedisError, ValueError) as error:
+        print(f"CACHE READ ERROR: {error}")
 
     print(f"CACHE MISS: {cache_key}")
 
     data = fetch_weather(latitude, longitude)
 
-    cache.set(
-        cache_key,
-        json.dumps(data),
-        ex=current_app.config["WEATHER_CACHE_TTL"],
-    )
+    try:
+        cache.set(
+            cache_key,
+            json.dumps(data),
+            ex=current_app.config["WEATHER_CACHE_TTL"],
+        )
+
+    except RedisError as error:
+        print(f"CACHE WRITE ERROR: {error}")
 
     return data
 
@@ -75,9 +84,21 @@ def trail_weather(trail_id):
             "error": "Staza nije pronadjena."
         }), 404
 
-    data = get_weather(
-        trail.peak_latitude,
-        trail.peak_longitude,
-    )
+    try:
+        data = get_weather(
+            trail.peak_latitude,
+            trail.peak_longitude,
+        )
+
+    except (requests.RequestException, KeyError,
+            ValueError, TypeError) as error:
+
+        current_app.logger.warning(
+            "Weather API error: %s", error
+        )
+
+        return jsonify({
+            "error": "Vremenski servis trenutno nije dostupan."
+        }), 503
 
     return jsonify(data)
