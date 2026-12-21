@@ -35,4 +35,10 @@ def settings(testing):
         SQLALCHEMY_ENGINE_OPTIONS={"pool_pre_ping": True},
         JWT_SECRET_KEY=secret,
         JWT_ACCESS_TOKEN_EXPIRES=timedelta(minutes=minutes),
+        REDIS_URL=env.get(
+            "REDIS_URL", "redis://127.0.0.1:6379/0"
+        ),
+        WEATHER_CACHE_TTL=int(
+            env.get("WEATHER_CACHE_TTL", "1800")
+        ),
     )
