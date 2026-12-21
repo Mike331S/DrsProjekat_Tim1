@@ -4,6 +4,8 @@ Projekat iz Distribuiranih računarskih sistema, tim 1.
 
 Za kontrolnu tačku su urađene registracija, prijava i odjava. Svaki novi korisnik dobija ulogu planinara. Posle prijave se prikazuju ime, imejl i uloga.
 
+Implementiran je i backend za upravljanje planinarskim stazama. Omogućeno je kreiranje staza, dobavljanje svih staza i dobavljanje pojedinačne staze. Samo korisnici sa ulogom autora mogu kreirati nove staze. Podaci se validiraju na serverskoj strani i čuvaju u MySQL bazi.
+
 ## Prvo pokretanje
 
 Potrebni su Python 3.14, Node.js 22 i Docker Desktop. MySQL se pokreće kroz Docker.
@@ -51,6 +53,33 @@ U folderu `Engine` pokreni `.\.venv\Scripts\python.exe -m flask --app app demo-u
 
 Za prijavu se koristi JWT koji važi 30 minuta. Odjava briše token iz pregledača, ali on na serveru važi do isteka.
 
+## Planinarske staze
+
+Za svaku planinarsku stazu čuvaju se:
+
+- Naziv staze
+- Planinski masiv
+- Dužina staze (km)
+- Težina staze (easy, medium, hard)
+- Nadmorska visina (m)
+- Geografska širina i dužina vrha
+- Procenjeno trajanje uspona (min)
+- ID autora
+- Datum i vreme kreiranja
+
+### API endpointi
+
+| Metoda | Endpoint | Opis | Pristup |
+| --- | --- | --- | --- |
+| POST | `/api/trails` | Kreiranje nove staze | Autor |
+| GET | `/api/trails` | Dobavljanje svih staza | Javni |
+| GET | `/api/trails/{id}` | Dobavljanje pojedinačne staze | Javni |
+
+Za kreiranje staze potrebno je proslediti JWT token kroz Authorization zaglavlje.
+
+Pregled planinarskih staza trenutno ne zahteva prijavu.
+
+
 ## Testovi
 
 Testovi koriste posebnu MySQL bazu na portu 13307. Pokreću se iz glavnog foldera.
@@ -62,3 +91,13 @@ Set-Location Engine
 Set-Location ..
 docker compose -f compose.local.yaml stop mysql-test
 ```
+
+
+### Pokrivenost testovima
+
+- Autentifikacija i korisničke uloge: 23 testa.
+- Planinarske staze: 24 testa.
+
+Testovi planinarskih staza obuhvataju kreiranje, čuvanje podataka u bazi, proveru korisničkih dozvola, validaciju podataka i dobavljanje staza.
+
+Trenutni rezultat: 47/47 uspešno izvršenih testova.

@@ -22,3 +22,18 @@ def create_trail():
     db.session.commit()
 
     return {"message": "Staza je uspešno kreirana.", "trail": trail.public_data()}, 201
+
+@trails.get("")
+def get_trails():
+    all_trails = db.session.scalars(db.select(Trail).order_by(Trail.id)).all()
+
+    return {"trails": [trail.public_data() for trail in all_trails]}, 200
+
+@trails.get("/<int:trail_id>")
+def get_trail(trail_id):
+    trail = db.session.get(Trail, trail_id)
+
+    if trail is None:
+        return {"message": "Staza nije pronađena."}, 404
+
+    return {"trail": trail.public_data()}, 200
