@@ -5,7 +5,7 @@ from .extensions import db
 ROLES = ("hiker", "author", "admin")
 GENDERS = ("male", "female", "other")
 DIFFICULTIES = ("easy", "medium", "hard")
-
+WEATHER_CONDITIONS = ("sunny", "cloudy", "rain", "snow", "fog")
 
 class User(db.Model):
     __tablename__ = "users"
@@ -66,4 +66,31 @@ class Trail(db.Model):
             "duration_minutes": self.duration_minutes,
             "author_id": self.author_id,
             "created_at": self.created_at.isoformat() + "Z",
+        }
+
+class Crossing(db.Model):
+    __tablename__ = "crossings"
+    __table_args__ = {
+        "mysql_engine": "InnoDB",
+        "mysql_charset": "utf8mb4",
+        "mysql_collate": "utf8mb4_0900_as_cs",
+    }
+
+    id = db.Column(db.Integer, primary_key=True, autoincrement=True)
+    user_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=False)
+    trail_id = db.Column(db.Integer, db.ForeignKey("trails.id"), nullable=False)
+    crossing_date = db.Column(db.Date, nullable=False)
+    duration_minutes = db.Column(db.Integer, nullable=False)
+    distance_km = db.Column(db.Float, nullable=False)
+    weather = db.Column(db.Enum(*WEATHER_CONDITIONS), nullable=False)
+
+    def public_data(self):
+        return {
+            "id": self.id,
+            "user_id": self.user_id,
+            "trail_id": self.trail_id,
+            "crossing_date": self.crossing_date.isoformat(),
+            "duration_minutes": self.duration_minutes,
+            "distance_km": self.distance_km,
+            "weather": self.weather,
         }

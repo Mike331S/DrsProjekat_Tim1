@@ -6,6 +6,7 @@ Za kontrolnu tačku su urađene registracija, prijava i odjava. Svaki novi koris
 
 Implementiran je i backend za upravljanje planinarskim stazama. Omogućeno je kreiranje staza, dobavljanje svih staza i dobavljanje pojedinačne staze. Samo korisnici sa ulogom autora mogu kreirati nove staze. Podaci se validiraju na serverskoj strani i čuvaju u MySQL bazi.
 
+Implementiran je dnevnik prelazaka planinarskih staza. Planinarima i autorima omogućeno je evidentiranje prelazaka, pregled sopstvenog dnevnika i pregled svih evidentiranih prelazaka određene staze. Podaci se validiraju na klijentskoj i serverskoj strani i čuvaju u MySQL bazi.
 ## Prvo pokretanje
 
 Potrebni su Python 3.14, Node.js 22 i Docker Desktop. MySQL se pokreće kroz Docker.
@@ -97,10 +98,13 @@ docker compose -f compose.local.yaml stop mysql-test
 
 - Autentifikacija i korisničke uloge: 23 testa.
 - Planinarske staze: 24 testa.
+- Dnevnik prelazaka: 21 test.
 
 Testovi planinarskih staza obuhvataju kreiranje, čuvanje podataka u bazi, proveru korisničkih dozvola, validaciju podataka i dobavljanje staza.
 
-Trenutni rezultat: 47/47 uspešno izvršenih testova.
+Testovi dnevnika prelazaka obuhvataju evidentiranje prelazaka, čuvanje podataka u bazi, proveru korisničkih dozvola, validaciju podataka, pregled sopstvenih prelazaka i pregled prelazaka određene staze.
+
+Trenutni rezultat: 68/68 uspešno izvršenih testova.
 
 
 ## Frontend – planinarske staze
@@ -129,3 +133,63 @@ Implementirane su sledeće funkcionalnosti:
 Ručno su testirani prikaz staza, prikaz detalja, kreiranje staze, validacija podataka i ograničavanje pristupa prema ulozi korisnika.
 
 Uspešno je izvršen i produkcijski build frontenda pomoću komande `npm.cmd run build` iz direktorijuma `Client`.
+
+## Dnevnik prelazaka
+
+Planinarima i autorima omogućeno je evidentiranje prelazaka planinarskih staza.
+
+Za svaki prelazak čuvaju se:
+
+- ID korisnika
+- ID planinarske staze
+- Datum prelaska
+- Trajanje prelaska (min)
+- Pređena distanca (km)
+- Vremenski uslovi (sunny, cloudy, rain, snow, fog)
+
+Tabela `crossings` povezana je sa tabelama `users` i `trails`
+pomoću stranih ključeva.
+
+Identitet korisnika koji evidentira prelazak određuje se na osnovu
+JWT tokena prijavljenog korisnika.
+
+### API endpointi
+
+| Metoda | Endpoint | Opis | Pristup |
+| --- | --- | --- | --- |
+| POST | `/api/crossings` | Evidentiranje prelaska | Planinar i autor |
+| GET | `/api/crossings/me` | Dobavljanje sopstvenih prelazaka | Planinar i autor |
+| GET | `/api/crossings/trail/{id}` | Dobavljanje svih prelazaka određene staze | Javni |
+
+Prelasci su sortirani prema datumu prelaska, od najnovijeg ka najstarijem.
+
+## Frontend – dnevnik prelazaka
+
+Implementirane su sledeće funkcionalnosti:
+
+- Stranica ličnog dnevnika prelazaka.
+- Forma za evidentiranje prelaska na stranici staze.
+- Unos trajanja prelaska u satima i minutima.
+- Prikaz svih evidentiranih prelazaka određene staze.
+- Automatsko osvežavanje liste nakon uspešnog evidentiranja.
+- Ograničavanje pristupa prema korisničkoj ulozi.
+- Prikaz poruka o uspešnom evidentiranju i greškama validacije.
+
+### Rute
+
+| Ruta | Opis | Pristup |
+| --- | --- | --- |
+| `/dnevnik` | Pregled ličnog dnevnika prelazaka | Planinar i autor |
+| `/staze/:id` | Pregled prelazaka staze | Javni |
+
+Forma za evidentiranje prelaska dostupna je prijavljenim planinarima
+i autorima na stranici pojedinačne staze.
+
+### Provera frontenda
+
+Ručno su testirani evidentiranje prelazaka sa različitih korisničkih
+naloga, pregled sopstvenog dnevnika, prikaz svih prelazaka određene
+staze i automatsko osvežavanje liste prelazaka.
+
+Uspešno je izvršen produkcijski build frontenda pomoću komande
+`npm.cmd run build` iz direktorijuma `Client`.

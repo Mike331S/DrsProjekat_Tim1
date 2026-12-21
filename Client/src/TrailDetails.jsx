@@ -2,6 +2,9 @@
 import { useEffect, useState } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import { request } from './api'
+import { useAuth } from './AuthContext'
+import CrossingForm from './CrossingForm'
+import CrossingList from './CrossingList'
 
 const difficulties = {
   easy: 'Laka',
@@ -11,6 +14,9 @@ const difficulties = {
 
 export default function TrailDetails() {
   const { id } = useParams()
+
+  const { user } = useAuth()
+  const [refresh, setRefresh] = useState(0)
 
   const [trail, setTrail] = useState(null)
   const [loading, setLoading] = useState(true)
@@ -80,6 +86,15 @@ export default function TrailDetails() {
         <dt>Procenjeno trajanje uspona</dt>
         <dd>{trail.duration_minutes} min</dd>
       </dl>
+
+          {(user?.role === 'hiker' || user?.role === 'author') && (
+        <CrossingForm
+          trailId={id}
+          onCreated={() => setRefresh(previous => previous + 1)}
+        />
+      )}
+
+      <CrossingList trailId={id} refresh={refresh} />
 
       <Link to="/">Nazad na staze</Link>
     </section>
