@@ -101,3 +101,31 @@ docker compose -f compose.local.yaml stop mysql-test
 Testovi planinarskih staza obuhvataju kreiranje, čuvanje podataka u bazi, proveru korisničkih dozvola, validaciju podataka i dobavljanje staza.
 
 Trenutni rezultat: 47/47 uspešno izvršenih testova.
+
+
+## Frontend – planinarske staze
+
+Implementirane su sledeće funkcionalnosti:
+
+- Osnovna navigacija aplikacije prilagođena ulozi korisnika.
+- Početna stranica sa prikazom svih planinarskih staza.
+- Stranica sa detaljnim podacima pojedinačne staze.
+- Forma za kreiranje novih planinarskih staza.
+- Ograničavanje pristupa formi isključivo korisnicima sa ulogom autora.
+- Prikaz grešaka serverske validacije.
+- Automatsko preusmeravanje na detalje uspešno kreirane staze.
+- Responzivan prikaz forme.
+
+### Rute
+
+| Ruta | Opis | Pristup |
+| --- | --- | --- |
+| `/` | Lista planinarskih staza | Javni |
+| `/staze/:id` | Detalji pojedinačne staze | Javni |
+| `/staze/nova` | Kreiranje nove staze | Autor |
+
+### Provera frontenda
+
+Ručno su testirani prikaz staza, prikaz detalja, kreiranje staze, validacija podataka i ograničavanje pristupa prema ulozi korisnika.
+
+Uspešno je izvršen i produkcijski build frontenda pomoću komande `npm.cmd run build` iz direktorijuma `Client`.
