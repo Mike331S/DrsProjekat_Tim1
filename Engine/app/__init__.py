@@ -7,6 +7,7 @@ from .config import settings
 from .extensions import db, jwt, migrate, init_redis
 from .trails import trails
 from .crossings import crossings
+from .weather import weather
 
 
 def create_app(testing=False):
@@ -21,6 +22,7 @@ def create_app(testing=False):
     app.register_blueprint(auth)
     app.register_blueprint(trails)
     app.register_blueprint(crossings)
+    app.register_blueprint(weather)
 
     app.cli.add_command(demo_users)
     app.cli.add_command(set_role)
