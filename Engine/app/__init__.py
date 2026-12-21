@@ -6,6 +6,7 @@ from .cli import demo_users, set_role
 from .config import settings
 from .extensions import db, jwt, migrate
 from .trails import trails
+from .crossings import crossings
 
 
 def create_app(testing=False):
@@ -16,6 +17,7 @@ def create_app(testing=False):
     jwt.init_app(app)
     app.register_blueprint(auth)
     app.register_blueprint(trails)
+    app.register_blueprint(crossings)
     app.cli.add_command(demo_users)
     app.cli.add_command(set_role)
     return app

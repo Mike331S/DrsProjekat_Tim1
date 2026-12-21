@@ -12,6 +12,10 @@ export default function Navigation() {
         <NavLink to="/staze/nova">Kreiraj stazu</NavLink>
       )}
 
+      {(user?.role === 'hiker' || user?.role === 'author') && (
+        <NavLink to="/dnevnik">Moj dnevnik</NavLink>
+      )}
+
       {user ? (
         <>
           <NavLink to="/nalog">Moj nalog</NavLink>

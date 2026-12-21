@@ -3,7 +3,7 @@ from datetime import date
 
 from email_validator import EmailNotValidError, validate_email
 
-from .models import GENDERS, DIFFICULTIES
+from .models import GENDERS, DIFFICULTIES, WEATHER_CONDITIONS
 
 TEXT_FIELDS = {
     "first_name": ("Ime", 80), "last_name": ("Prezime", 80),
@@ -127,4 +127,61 @@ def trail_creation(data):
         raise ValueError("Trajanje staze mora biti pozitivan ceo broj do 525600 minuta.")
 
     fields["duration_minutes"] = duration
+    return fields
+
+
+
+def crossing_creation(data):
+    if not isinstance(data, dict):
+        raise ValueError("Podaci o prelasku nisu ispravni.")
+
+    fields = {}
+
+    if data.keys() - {
+        "trail_id", "crossing_date", "duration_minutes",
+        "distance_km", "weather"
+    }:
+        raise ValueError("Zahtev sadrži nedozvoljena polja.")
+
+    trail_id = data.get("trail_id")
+
+    if type(trail_id) is not int or trail_id <= 0:
+        raise ValueError("ID staze nije ispravan.")
+
+    fields["trail_id"] = trail_id
+
+    raw = data.get("crossing_date")
+
+    if not isinstance(raw, str) or not re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", raw):
+        raise ValueError("Unesite datum prelaska u formatu GGGG-MM-DD.")
+
+    try:
+        crossing_date = date.fromisoformat(raw)
+    except ValueError:
+        raise ValueError("Datum prelaska nije ispravan.") from None
+
+    if not date(1000, 1, 1) <= crossing_date <= date.today():
+        raise ValueError("Unesite ispravan datum prelaska koji nije u budućnosti.")
+
+    fields["crossing_date"] = crossing_date
+
+    duration = data.get("duration_minutes")
+
+    if type(duration) is not int or not 1 <= duration <= 525600:
+        raise ValueError("Trajanje prelaska mora biti pozitivan ceo broj do 525600 minuta.")
+
+    fields["duration_minutes"] = duration
+
+    distance = data.get("distance_km")
+
+    if type(distance) not in (int, float) or not 0 < distance <= 10000:
+        raise ValueError("Pređena distanca mora biti pozitivan broj do 10000 km.")
+
+    fields["distance_km"] = distance
+
+    if data.get("weather") not in WEATHER_CONDITIONS:
+        raise ValueError("Izaberite ispravne vremenske uslove.")
+
+    fields["weather"] = data["weather"]
+
     return fields

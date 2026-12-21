@@ -8,6 +8,7 @@ import Navigation from './Navigation'
 import TrailList from './TrailList'
 import TrailDetails from './TrailDetails'
 import TrailForm from './TrailForm'
+import CrossingList from './CrossingList'
 
 
 const roles = { hiker: 'Planinar', author: 'Autor', admin: 'Administrator' }
@@ -57,7 +58,15 @@ function App() {
 
         <Route element={<ProtectedRoute />}>
           <Route path="/nalog" element={<Account />} />
-        </Route>
+          <Route
+            path="/dnevnik"
+            element={
+              user?.role === 'hiker' || user?.role === 'author'
+                ? <CrossingList />
+                : <Navigate to="/" replace />
+            }
+        />
+      </Route>
 
         <Route element={<AuthorRoute />}>
           <Route path="/staze/nova" element={<TrailForm />} />
